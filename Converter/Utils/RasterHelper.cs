@@ -1,6 +1,6 @@
 ﻿using Converter.FileStructures.PDF;
 using Converter.FileStructures.PostScript;
-using Converter.FileStructures.TTF;
+using Converter.FileStructures.Raster;
 using Converter.FileStructures.Geometry;
 using Converter.Rasterizers;
 using System.Diagnostics;
@@ -14,33 +14,33 @@ namespace Converter.Utils
   /// </summary>
   public static class RasterHelper
   {
-    public static List<TTFVertex> ConvertToTTFVertexFormat(PSShape s)
+    public static List<RR_Vertex> ConvertToTTFVertexFormat(PSShape s)
     {
-      List<TTFVertex> vertices = new List<TTFVertex>();
+      List<RR_Vertex> vertices = new List<RR_Vertex>();
       int i = 0;
       int HEIGHT = 300;
       int WIDTH = 300;
-      TTFVertex v;
+      RR_Vertex v;
       foreach (PS_COMMAND cmd in s._moves)
       {
         switch (cmd)
         {
           case PS_COMMAND.MOVE_TO:
-            v = new TTFVertex();
-            v.type = (byte)TTF_VMove.VMOVE;
+            v = new RR_Vertex();
+            v.type = (byte)RR_MOVE.VMOVE;
             v.x = (short)(s._shapePoints[i++]);
             v.y = (short)(s._shapePoints[i++]);
             break;
           case PS_COMMAND.LINE_TO:
-            v = new TTFVertex();
-            v.type = (byte)TTF_VMove.VLINE;
+            v = new RR_Vertex();
+            v.type = (byte)RR_MOVE.VLINE;
             v.x = (short)(s._shapePoints[i++]);
             v.y = (short)(s._shapePoints[i++]);
             break;
           // cubic Bezier
           case PS_COMMAND.CUBIC_CURVE_TO:
-            v = new TTFVertex();
-            v.type = (byte)TTF_VMove.VCUBIC;
+            v = new RR_Vertex();
+            v.type = (byte)RR_MOVE.VCUBIC;
 
             // This is correct order for converting from PS CurveTo arguments to Vertex format that will be passed to TesselateCubic
             v.cx = (short)(s._shapePoints[i++]);

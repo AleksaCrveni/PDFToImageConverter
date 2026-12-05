@@ -5,6 +5,7 @@ using Converter.FileStructures.PDF.GraphicsInterpreter;
 using Converter.FileStructures.PostScript;
 using Converter.FileStructures.TTF;
 using Converter.FileStructures.Type1;
+using Converter.FileStructures.Raster;
 using Converter.Rasterizers;
 using Converter.Utils;
 using RasterPlayground;
@@ -42,7 +43,7 @@ PSShape? shape = r.InterpretByName(name);
 Debug.Assert(shape != null);
 
 // already scaled
-List<TTFVertex> vertices = RasterHelper.ConvertToTTFVertexFormat(shape);
+List<RR_Vertex> vertices = RasterHelper.ConvertToTTFVertexFormat(shape);
 StringBuilder sb = new StringBuilder();
 int j = 0;
 for (int i = 0; i < shape._moves.Count; i++)

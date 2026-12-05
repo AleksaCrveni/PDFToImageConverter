@@ -24,16 +24,7 @@
     MS_UnicodeFULL = 10
   }
 
-  // Glyph shapes
-  public enum TTF_VMove : byte
-  {
-    VMOVE = 1,
-    VLINE,
-    VCURVE,
-    VCUBIC
-  }
-
-  public enum TTF_RASTERIZER_VERSION
+   public enum TTF_RASTERIZER_VERSION
   {
     V1,
     V2

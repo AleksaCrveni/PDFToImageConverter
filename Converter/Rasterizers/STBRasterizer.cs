@@ -2,6 +2,7 @@
 using Converter.FileStructures.PDF;
 using Converter.FileStructures.PDF.GraphicsInterpreter;
 using Converter.FileStructures.TTF;
+using Converter.FileStructures.Raster;
 using Converter.FileStructures.Geometry;
 using Converter.StaticData;
 using System.Buffers.Binary;
@@ -1125,7 +1126,7 @@ namespace Converter.Rasterizers
       points[n] = p;
     }
 
-    public virtual List<PointF> STB_FlattenCurves(ref List<TTFVertex> vertices, int numOfVerts, float objspaceFlatness, ref List<int> windingLengths, ref int windingCount)
+    public virtual List<PointF> STB_FlattenCurves(ref List<RR_Vertex> vertices, int numOfVerts, float objspaceFlatness, ref List<int> windingLengths, ref int windingCount)
     {
       List<PointF>? points = null;
       int numOfPoints = 0;
@@ -1138,7 +1139,7 @@ namespace Converter.Rasterizers
       // count how many "moves" there are to get the countour count
       for (i = 0; i < numOfVerts; i++)
       {
-        if (vertices[i].type == (byte)TTF_VMove.VMOVE)
+        if (vertices[i].type == (byte)RR_MOVE.VMOVE)
           n++;
       }
 
@@ -1165,13 +1166,13 @@ namespace Converter.Rasterizers
 
         numOfPoints = 0;
         n = -1;
-        TTFVertex vertex;
+        RR_Vertex vertex;
         for (i = 0; i < numOfVerts; i++)
         {
           vertex = vertices[i];
           switch (vertex.type)
           {
-            case (byte)TTF_VMove.VMOVE:
+            case (byte)RR_MOVE.VMOVE:
               // start next countour
               if (n >= 0)
                 windingLengths[n] = numOfPoints - start;
@@ -1181,17 +1182,17 @@ namespace Converter.Rasterizers
               y = vertex.y;
               STB_AddPoint(points, numOfPoints++, x, y);
               break;
-            case (byte)TTF_VMove.VLINE:
+            case (byte)RR_MOVE.VLINE:
               x = vertex.x;
               y = vertex.y;
               STB_AddPoint(points, numOfPoints++, x, y);
               break;
-            case (byte)TTF_VMove.VCURVE:
+            case (byte)RR_MOVE.VCURVE:
               STB_TesselateCurve(points, ref numOfPoints, x, y, vertex.cx, vertex.cy, vertex.x, vertex.y, objspaceFlatnessSquared, 0);
               x = vertex.x;
               y = vertex.y;
               break;
-            case (byte)TTF_VMove.VCUBIC:
+            case (byte)RR_MOVE.VCUBIC:
               STB_TesselateCubic(points, ref numOfPoints, x, y, vertex.cx, vertex.cy, vertex.cx1, vertex.cy1, vertex.x, vertex.y, objspaceFlatness, 0);
               x = vertex.x;
               y = vertex.y;
@@ -1206,7 +1207,7 @@ namespace Converter.Rasterizers
       return points;
     }
 
-    public virtual void STB_Rasterize(ref BmpS result, float flatnessInPixels, ref List<TTFVertex> vertices, int numOfVerts, float scaleX, float scaleY, float shiftX, float shiftY, int xOff, int yOff, bool invert, ref GlyphInfo glyphInfo)
+    public virtual void STB_Rasterize(ref BmpS result, float flatnessInPixels, ref List<RR_Vertex> vertices, int numOfVerts, float scaleX, float scaleY, float shiftX, float shiftY, int xOff, int yOff, bool invert, ref GlyphInfo glyphInfo)
     {
       float scale = scaleX > scaleY ? scaleY : scaleX;
       int windingCount = 0;
@@ -1216,7 +1217,7 @@ namespace Converter.Rasterizers
         STB_InternalRasterize(ref result, ref windings, ref windingLengths, windingCount, scaleX, scaleY, shiftX, shiftY, xOff, yOff, invert, ref glyphInfo);
     }
 
-    public virtual void STB_SetVertex(ref TTFVertex vertex, byte type, int x, int y, int cx, int cy)
+    public virtual void STB_SetVertex(ref RR_Vertex vertex, byte type, int x, int y, int cx, int cy)
     {
       vertex.type = type;
       vertex.x = (short)x;
@@ -1225,22 +1226,22 @@ namespace Converter.Rasterizers
       vertex.cy = (short)cy;
     }
 
-    public virtual int STB_CloseShape(ref List<TTFVertex> vertices, int numOfVertices, bool wasOff, bool startOff, int sx, int sy, int scx, int scy, int cx, int cy)
+    public virtual int STB_CloseShape(ref List<RR_Vertex> vertices, int numOfVertices, bool wasOff, bool startOff, int sx, int sy, int scx, int scy, int cx, int cy)
     {
-      TTFVertex vertex;
+      RR_Vertex vertex;
       vertex = vertices[numOfVertices];
       if (startOff)
       {
         if (wasOff)
-          STB_SetVertex(ref vertex, (byte)TTF_VMove.VCURVE, cx + scx >> 1, cy + scy >> 1, cx, cy);
-        STB_SetVertex(ref vertex, (byte)TTF_VMove.VCURVE, sx, sy, scx, scy);
+          STB_SetVertex(ref vertex, (byte)RR_MOVE.VCURVE, cx + scx >> 1, cy + scy >> 1, cx, cy);
+        STB_SetVertex(ref vertex, (byte)RR_MOVE.VCURVE, sx, sy, scx, scy);
       }
       else
       {
         if (wasOff)
-          STB_SetVertex(ref vertex, (byte)TTF_VMove.VCURVE, sx, sy, cx, cy);
+          STB_SetVertex(ref vertex, (byte)RR_MOVE.VCURVE, sx, sy, cx, cy);
         else
-          STB_SetVertex(ref vertex, (byte)TTF_VMove.VLINE, sx, sy, 0, 0);
+          STB_SetVertex(ref vertex, (byte)RR_MOVE.VLINE, sx, sy, 0, 0);
       }
       vertices[numOfVertices++] = vertex;
       return numOfVertices;
@@ -1252,14 +1253,14 @@ namespace Converter.Rasterizers
     /// <param name="glyphIndex"></param>
     /// <param name="vertices"></param>
     /// <returns>Number of vertices</returns>
-    public virtual int STB_GetGlyphShapeTT(int glyphIndex, ref List<TTFVertex> vertices)
+    public virtual int STB_GetGlyphShapeTT(int glyphIndex, ref List<RR_Vertex> vertices)
     {
       short numOfContours;
       int endPtsOfContoursOffset;
       // *data
       int startOffset = (int)__ttf.StartOffset;
       int numOfVertices = 0;
-      TTFVertex vertex;
+      RR_Vertex vertex;
       ReadOnlySpan<byte> buffer = __buffer.AsSpan();
       int g = STB_GetGlyphOffset(ref buffer, glyphIndex);
 
@@ -1299,7 +1300,7 @@ namespace Converter.Rasterizers
 
         m = numOfFlags + 2 * numOfContours; // loose bound how many vertices we need
         if (vertices == null)
-          vertices = new List<TTFVertex>();
+          vertices = new List<RR_Vertex>();
 
         // in first pass, we load uninterpreted data into the allocated array
         // above, shifted to the end of the array so we won't overwrite it when
@@ -1311,7 +1312,7 @@ namespace Converter.Rasterizers
         // refactor oonce understood how its used better
         for (i = 0; i < off + numOfFlags; i++)
         {
-          vertex = new TTFVertex();
+          vertex = new RR_Vertex();
           vertices.Add(vertex);
         }
         // 1. Load flags
@@ -1335,7 +1336,7 @@ namespace Converter.Rasterizers
         x = 0;
         for (i = 0; i < numOfFlags; i++)
         {
-          flags = vertices[off + i].type;
+          flags = (byte)vertices[off + i].type;
           if ((flags & 2) == 2)
           {
             short dx = ReadByte(ref buffer, pointsOffset++);
@@ -1429,7 +1430,7 @@ namespace Converter.Rasterizers
             }
 
             vertex = vertices[numOfVertices];
-            STB_SetVertex(ref vertex, (byte)TTF_VMove.VMOVE, sx, sy, 0, 0);
+            STB_SetVertex(ref vertex, (byte)RR_MOVE.VMOVE, sx, sy, 0, 0);
             vertices[numOfVertices++] = vertex;
             wasOff = false;
             nextMove = 1 + ReadUInt16(ref buffer, endPtsOfContoursOffset + j * 2);
@@ -1444,7 +1445,7 @@ namespace Converter.Rasterizers
               // two off-curv control points in a row means interpolate an on-curve midpoint
               if (wasOff)
               {
-                STB_SetVertex(ref vertex, (byte)TTF_VMove.VCURVE, (cx + x) >> 1, (cy + y) >> 1, cx, cy);
+                STB_SetVertex(ref vertex, (byte)RR_MOVE.VCURVE, (cx + x) >> 1, (cy + y) >> 1, cx, cy);
                 vertices[numOfVertices++] = vertex;
               }
               cx = x;
@@ -1454,9 +1455,9 @@ namespace Converter.Rasterizers
             else
             {
               if (wasOff)
-                STB_SetVertex(ref vertex, (byte)TTF_VMove.VCURVE, x, y, cx, cy);
+                STB_SetVertex(ref vertex, (byte)RR_MOVE.VCURVE, x, y, cx, cy);
               else
-                STB_SetVertex(ref vertex, (byte)TTF_VMove.VLINE, x, y, 0, 0);
+                STB_SetVertex(ref vertex, (byte)RR_MOVE.VLINE, x, y, 0, 0);
 
               vertices[numOfVertices++] = vertex;
               wasOff = false;
@@ -1473,9 +1474,9 @@ namespace Converter.Rasterizers
         bool more = true;
         int compOffset = (int)__ttf.StartOffset + g + 10;
         numOfVertices = 0;
-        vertex = new TTFVertex();
-        List<TTFVertex> compVertex = new List<TTFVertex>();
-        TTFVertex[] tempVertex;
+        vertex = new RR_Vertex();
+        List<RR_Vertex> compVertex = new List<RR_Vertex>();
+        RR_Vertex[] tempVertex;
         Span<float> mtx = stackalloc float[6] { 1, 0, 0, 1, 0, 0 };
         while (more)
         {
@@ -1571,7 +1572,7 @@ namespace Converter.Rasterizers
 
             // Append vertices
             // null check not needed?
-            tempVertex = new TTFVertex[numOfVertices + compNumVerts];
+            tempVertex = new RR_Vertex[numOfVertices + compNumVerts];
             if (numOfVertices > 0 && vertices != null)
             {
               vertices.CopyTo(0, tempVertex, 0, numOfVertices);
@@ -1594,7 +1595,7 @@ namespace Converter.Rasterizers
     /// <param name="vertices"></param>
     /// <returns>Number of vertices</returns>
     /// <exception cref="NotImplementedException"></exception>
-    public virtual int STB_GetGlyphShape(int glyphIndex, ref List<TTFVertex> vertices)
+    public virtual int STB_GetGlyphShape(int glyphIndex, ref List<RR_Vertex> vertices)
     {
       if (__ttf.Cff)
       {
@@ -1611,7 +1612,7 @@ namespace Converter.Rasterizers
       int iy0 = 0;
       int ix1 = 0;
       int iy1 = 0;
-      List<TTFVertex> vertices = new List<TTFVertex>();
+      List<RR_Vertex> vertices = new List<RR_Vertex>();
       int numOfVerts = STB_GetGlyphShape(glyphIndex, ref vertices);
       BmpS gbm = new BmpS();
 
