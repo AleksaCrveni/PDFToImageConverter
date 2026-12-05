@@ -13,7 +13,9 @@ namespace Converter.Rasterizers
     
     public RRasterizer(byte[] fontProgram, RR_FONT fontType, byte[] imageBuffer, int height, int width)
     {
-         
+      ImageBuffer = imageBuffer;
+      Height = height;
+      Width = width;
     }
   }
 }
