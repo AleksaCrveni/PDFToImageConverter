@@ -1,4 +1,5 @@
-﻿using Converter.FileStructures.General;
+﻿using Converter;
+using Converter.FileStructures.General;
 using Converter.Parsers.Images;
 using Converter.Writers;
 using System.Text;
@@ -7,8 +8,8 @@ if (args == null || args.Length == 0)
 {
   args = new string[]
   {
-    "W:\\PDFToImageConverter\\Baseline\\sample.pdf.0.NoBGRANoNothing.png",
-    "W:\\PDFToImageConverter\\Baseline\\sample_convertTest.tiff"
+    "W:\\PDFToImageConverter\\Files\\openPDF_java_output_BaseDoc_1.tiff",
+    "W:\\PDFToImageConverter\\Baseline\\BaseDoc_convertTest.tiff"
   };
 }
 uint marker = 0;
