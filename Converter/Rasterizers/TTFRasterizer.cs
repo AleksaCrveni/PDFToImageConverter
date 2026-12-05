@@ -9,7 +9,7 @@ using System.Text;
 
 namespace Converter.Rasterizers
 {
-  public class TTFRasterizer : STBRasterizer, IRasterizer
+  public class TTFRasterizer : STBRasterizer, IRasterizer, IFontInterpreter
   {
     private PDF_FontInfo _fontInfo;
     private PDF_FontEncodingData _encodingData;

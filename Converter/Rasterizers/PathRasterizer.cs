@@ -9,7 +9,7 @@ namespace Converter.Rasterizers
   /// Primarily used for rasterazing PDF paths
   /// Its kind of stateless workaround
   /// </summary>
-  public class PathRasterizer : STBRasterizer, IRasterizer
+  public class PathRasterizer : STBRasterizer, IRasterizer, IFontInterpreter
   {
     public PathRasterizer(byte[] rawFontBuffer, string? encodingType) : base(rawFontBuffer, encodingType)
     {

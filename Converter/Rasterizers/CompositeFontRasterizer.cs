@@ -7,7 +7,7 @@ namespace Converter.Rasterizers
   /// <summary>
   /// THIS IS PDF Version of composite font ITS DIFFERENT THAN POSTSCRIPT VERSION due to some limitations
   /// </summary>
-  public class CompositeFontRasterizer : STBRasterizer, IRasterizer
+  public class CompositeFontRasterizer : STBRasterizer, IRasterizer, IFontInterpreter
   {
     private IRasterizer _actualRasterizer;
     private PDF_FontInfo _fontInfo;

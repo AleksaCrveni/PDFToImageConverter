@@ -11,7 +11,7 @@ using System.Diagnostics;
 
 namespace Converter.Rasterizers
 {
-  public class Type1Rasterizer : STBRasterizer, IRasterizer
+  public class Type1Rasterizer : STBRasterizer, IRasterizer, IFontInterpreter
   {
     private PDF_FontInfo _fontInfo;
     private Type1Interpreter _interpreter;
