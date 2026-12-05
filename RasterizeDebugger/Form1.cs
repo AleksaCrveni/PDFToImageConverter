@@ -131,7 +131,7 @@ namespace RasterizeDebugger
         };
         writer.WriteEmptyImage(ref options);
         _imageData = memoryStream.ToArray();
-        _imageDataStartPos = (int)writer.data.InitialImageDataOffset;
+        _imageDataStartPos = writer.data.InitialImageDataOffset;
         panel2.Size = new Size(options.Width, options.Height);
         pb_mainImage.Size = new Size(options.Width, options.Height);
         pb_mainImage.Image = Image.FromStream(new MemoryStream(_imageData));

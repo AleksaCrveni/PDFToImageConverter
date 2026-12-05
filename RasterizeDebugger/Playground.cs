@@ -2,7 +2,8 @@
 using Converter.FileStructures.PDF.GraphicsInterpreter;
 using Converter.FileStructures.PostScript;
 using Converter.FileStructures.TTF;
-using Converter.FileStructures.Raster;
+using Converter.FileStructures.Geometry;
+using System.Drawing;
 using Converter.Rasterizers;
 using Converter.Utils;
 using Converter.Writers.TIFF;
@@ -91,7 +92,7 @@ namespace RasterizeDebugger
         Width = _width
       };
       writer.WriteEmptyImage(ref options);
-      _imageDataStartPos = (int)writer.data.InitialImageDataOffset;
+      _imageDataStartPos = writer.data.InitialImageDataOffset;
       _imageData = memoryStream.ToArray();
       pb_main.Image = Image.FromStream(new MemoryStream(_imageData));
       _imageBrush = new TextureBrush(pb_main.Image);
@@ -385,7 +386,7 @@ namespace RasterizeDebugger
       Debug.Assert(_shape != null);
 
       // already scaled
-      List<RR_Vertex> vertices = RasterHelper.ConvertToTTFVertexFormat(_shape);
+      List<TTFVertex> vertices = RasterHelper.ConvertToTTFVertexFormat(_shape);
       StringBuilder sb = new StringBuilder();
       #region log
       int j = 0;

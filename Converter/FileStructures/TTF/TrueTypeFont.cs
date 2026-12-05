@@ -19,8 +19,14 @@ namespace Converter.FileStructures.TTF
     public uint StartOffset;
   }
 
-   public struct TableOffsets
-   {
+ public struct TTFVertex
+  {
+    public short x, y, cx, cy, cx1, cy1;
+    public byte type, padding;
+  }
+
+  public struct TableOffsets
+  {
 
     public TableOffsets() { }
     public FakeSpan cmap = new FakeSpan(); // R

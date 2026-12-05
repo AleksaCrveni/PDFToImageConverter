@@ -3,7 +3,6 @@ using Converter.FileStructures.PDF.GraphicsInterpreter;
 using Converter.FileStructures.Geometry;
 using Converter.FileStructures.TTF;
 using Converter.FileStructures.Type1;
-using Converter.FileStructures.Raster;
 using Converter.Parsers.Fonts;
 using Converter.StaticData;
 using Converter.Utils;
@@ -86,7 +85,7 @@ namespace Converter.Rasterizers
       Debug.Assert(shape != null);
       float scale = scaleX > scaleY ? scaleX : scaleY;
       // we scale here
-      List<RR_Vertex> vertices = RasterHelper.ConvertToTTFVertexFormat(shape); // for now we only support aspect ratio scaling
+      List<TTFVertex> vertices = RasterHelper.ConvertToTTFVertexFormat(shape); // for now we only support aspect ratio scaling
       List<int> windingLengths = new List<int>();
       int windingCount = 0;
 
